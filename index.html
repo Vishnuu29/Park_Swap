@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParkSwap — Rent Your Spot While Your Car Is Out</title>
+  <meta name="description" content="City-agnostic hourly parking marketplace. Book nearby bays around ₹50/hr with zero hidden search fees, 4-digit PIN entry, 5-meter geofencing, and spot verification photos." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Subtle street-grid backdrop for the interactive bay preview card */
+    .map-grid {
+      background-color: #fffbf5;
+      background-image:
+        linear-gradient(to right, rgba(234, 88, 12, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(245, 158, 11, 0.12) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+  </style>
+</head>
+<body class="bg-[#fffaf5] text-stone-900 antialiased selection:bg-orange-200 selection:text-stone-950">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-orange-200/75 bg-white/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <a href="#top" class="flex items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-600">
+        <!-- Drop-in logo image option: replace the SVG below with <img src="parkswap-logo.png" alt="ParkSwap logo" class="h-9 w-9 rounded-xl object-contain" /> -->
+        <img src="parkswap-logo.png" alt="ParkSwap — Rent Your Spot While Your Car Is Out" class="h-12 w-auto max-w-[190px] object-contain" />
+        <span class="text-lg font-bold tracking-tight text-stone-900">ParkSwap</span>
+      </a>
+
+      <nav class="flex items-center gap-4 text-sm font-medium text-stone-600 sm:gap-7" aria-label="Primary Navigation">
+        <a href="#how-it-works" class="transition hover:text-orange-600">How It Works</a>
+        <a href="#drivers" class="transition hover:text-orange-600">Drivers</a>
+        <a href="#hosts" class="transition hover:text-orange-600">Hosts</a>
+        <a href="#trust" class="transition hover:text-orange-600">Trust</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden border-b border-orange-200/75 bg-white">
+      <div class="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-8">
+        <!-- Hero Copy -->
+        <div class="lg:col-span-7">
+          <div class="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3.5 py-1 text-xs font-semibold text-orange-900">
+            <span class="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true"></span>
+            City-agnostic hourly parking marketplace
+          </div>
+
+          <h1 class="mt-5 text-4xl font-extrabold tracking-tight text-stone-900 sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]">
+            Rent Your Spot While Your Car Is Out
+          </h1>
+
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-stone-600 sm:text-lg">
+            Reserve nearby bays at an average of <strong class="font-semibold text-stone-900">~₹50/hr</strong> with zero hidden search fees, or share your driveway while away—backed by 4-digit PIN entry, 5-meter geofencing, and spot verification photos.
+          </p>
+
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <a
+              href="#drivers"
+              class="inline-flex items-center justify-center rounded-xl bg-orange-600 px-6 py-3.5 text-sm font-semibold text-white shadow-sm shadow-orange-600/20 transition hover:bg-orange-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-600 focus-visible:ring-offset-2"
+            >
+              For Drivers
+            </a>
+            <a
+              href="#hosts"
+              class="inline-flex items-center justify-center rounded-xl border border-amber-300 bg-amber-50/80 px-6 py-3.5 text-sm font-semibold text-stone-900 transition hover:border-orange-400 hover:bg-orange-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
+            >
+              For Spot Hosts
+            </a>
+          </div>
+
+          <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-stone-600 sm:text-sm">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-2 w-2 rounded-full bg-orange-600" aria-hidden="true"></span>
+              Zero hidden search fees
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true"></span>
+              4-digit PIN &amp; 5m geofencing
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-2 w-2 rounded-full bg-stone-900" aria-hidden="true"></span>
+              15% platform margin
+            </span>
+          </div>
+        </div>
+
+        <!-- Interactive Driver / Host Preview Toggle Card -->
+        <div class="lg:col-span-5">
+          <div class="overflow-hidden rounded-2xl border border-orange-200/80 bg-white shadow-xl shadow-orange-950/5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-orange-100 px-4 py-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-stone-700">Live Economics Preview</span>
+              <div class="inline-flex rounded-lg border border-orange-200 bg-orange-50/80 p-0.5" role="group" aria-label="Driver or Host preview toggle">
+                <button
+                  type="button"
+                  id="toggle-driver"
+                  aria-pressed="true"
+                  class="rounded-md bg-orange-600 px-3 py-1 text-xs font-semibold text-white shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-600"
+                >
+                  Driver View
+                </button>
+                <button
+                  type="button"
+                  id="toggle-host"
+                  aria-pressed="false"
+                  class="rounded-md px-3 py-1 text-xs font-semibold text-stone-700 transition hover:text-stone-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-600"
+                >
+                  Host View
+                </button>
+              </div>
+            </div>
+
+            <!-- Map Visual -->
+            <div class="map-grid relative h-44 w-full p-4">
+              <div class="pointer-events-none absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 bg-white/90 shadow-sm"></div>
+              <div class="pointer-events-none absolute inset-y-0 left-1/3 w-3 -translate-x-1/2 bg-white/90 shadow-sm"></div>
+
+              <div class="absolute left-[16%] top-[24%] rounded-full border-2 border-amber-400 bg-stone-900 px-3 py-1 text-xs font-bold text-white shadow-md">
+                ~₹50/hr avg
+              </div>
+              <div class="absolute right-[14%] top-[28%] rounded-full border border-orange-200 bg-white px-2.5 py-1 text-xs font-semibold text-orange-900 shadow">
+                15% margin
+              </div>
+              <div class="absolute bottom-[18%] right-[24%] rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-950 shadow">
+                5m Geofence
+              </div>
+            </div>
+
+            <!-- Driver Preview State -->
+            <div id="preview-driver" class="space-y-4 p-5">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <p class="text-base font-bold text-stone-900">Bay #B2 · Covered Driveway</p>
+                  <p class="text-xs text-stone-500">Upfront hourly rate · No search fee</p>
+                </div>
+                <span class="rounded-full border border-orange-200 bg-orange-50 px-2.5 py-1 text-xs font-bold text-orange-700">
+                  ~₹50/hr
+                </span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 rounded-xl border border-orange-100 bg-[#fffaf5] p-3">
+                <div>
+                  <span class="block text-[11px] font-medium uppercase tracking-wide text-stone-500">Platform Margin</span>
+                  <span class="mt-0.5 block text-sm font-bold text-stone-900">15% Built-In</span>
+                </div>
+                <div>
+                  <span class="block text-[11px] font-medium uppercase tracking-wide text-stone-500">Check-In</span>
+                  <span class="mt-0.5 block font-mono text-sm font-bold text-orange-700">PIN + 5m GPS</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Host Preview State -->
+            <div id="preview-host" class="hidden space-y-4 p-5">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <p class="text-base font-bold text-stone-900">Away Schedule · Auto-Open</p>
+                  <p class="text-xs text-stone-500">Monetize existing space while out</p>
+                </div>
+                <span class="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-900">
+                  85% to Host
+                </span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 rounded-xl border border-amber-200/80 bg-amber-50/50 p-3">
+                <div>
+                  <span class="block text-[11px] font-medium uppercase tracking-wide text-stone-500">Platform Margin</span>
+                  <span class="mt-0.5 block text-sm font-bold text-stone-900">15% Transparent</span>
+                </div>
+                <div>
+                  <span class="block text-[11px] font-medium uppercase tracking-wide text-stone-500">Proof Trail</span>
+                  <span class="mt-0.5 block text-sm font-semibold text-amber-900">Spot Photos</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Step Flow: Map, PIN, Photos -->
+    <section id="how-it-works" class="border-b border-orange-200/75 bg-[#fffaf5] py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+          <p class="text-xs font-bold uppercase tracking-wider text-orange-600">How It Works</p>
+          <h2 class="mt-2 text-3xl font-bold tracking-tight text-stone-900">Map, PIN, Photos.</h2>
+        </div>
+
+        <div class="mt-10 grid gap-6 md:grid-cols-3">
+          <div class="rounded-2xl border border-orange-200/80 bg-white p-6 shadow-sm">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-orange-600 text-sm font-bold text-white">1</span>
+            <h3 class="mt-4 text-lg font-bold text-stone-900">Map</h3>
+            <p class="mt-2 text-sm leading-relaxed text-stone-600">
+              Locate verified hourly bays nearby with transparent pricing around ₹50/hr and zero search fees.
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-orange-200/80 bg-white p-6 shadow-sm">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-stone-900 text-sm font-bold text-amber-400">2</span>
+            <h3 class="mt-4 text-lg font-bold text-stone-900">PIN</h3>
+            <p class="mt-2 text-sm leading-relaxed text-stone-600">
+              Book instantly and unlock entry with a time-limited 4-digit PIN—no key handoffs or waiting.
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-orange-200/80 bg-white p-6 shadow-sm">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-sm font-bold text-stone-950">3</span>
+            <h3 class="mt-4 text-lg font-bold text-stone-900">Photos</h3>
+            <p class="mt-2 text-sm leading-relaxed text-stone-600">
+              Confirm arrival inside a 5-meter geofence with timestamped spot verification photos.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dual Value Cards: Drivers & Spot Hosts -->
+    <section class="bg-white py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+          <p class="text-xs font-bold uppercase tracking-wider text-amber-700">Two-Sided Marketplace</p>
+          <h2 class="mt-2 text-3xl font-bold tracking-tight text-stone-900">Designed for drivers and spot hosts.</h2>
+        </div>
+
+        <div class="mt-10 grid gap-6 md:grid-cols-2">
+          <!-- Drivers Card -->
+          <article id="drivers" class="rounded-2xl border border-orange-200/80 bg-[#fffaf5] p-7 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center rounded-lg bg-orange-100 px-3 py-1 text-xs font-bold text-orange-900">
+                Drivers
+              </span>
+              <span class="text-xs font-semibold text-stone-500">Fast &amp; Predictable</span>
+            </div>
+            <h3 class="mt-5 text-xl font-bold text-stone-900">Skip circling and park on your terms.</h3>
+            <ul class="mt-5 space-y-3 text-sm leading-relaxed text-stone-600">
+              <li class="flex items-start gap-3">
+                <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-orange-600"></span>
+                <span>Clear hourly rates averaging ~₹50/hr with zero search fees.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-orange-600"></span>
+                <span>Direct 4-digit PIN access for rapid arrival and exit.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-orange-600"></span>
+                <span>Verified spot photos so you know the bay before you pull in.</span>
+              </li>
+            </ul>
+          </article>
+
+          <!-- Spot Hosts Card -->
+          <article id="hosts" class="rounded-2xl border border-amber-300/80 bg-amber-50/55 p-7 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center rounded-lg bg-amber-200/85 px-3 py-1 text-xs font-bold text-stone-900">
+                Spot Hosts
+              </span>
+              <span class="text-xs font-semibold text-stone-500">Asset-Light Earnings</span>
+            </div>
+            <h3 class="mt-5 text-xl font-bold text-stone-900">Turn empty driveways into hourly income.</h3>
+            <ul class="mt-5 space-y-3 text-sm leading-relaxed text-stone-600">
+              <li class="flex items-start gap-3">
+                <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-600"></span>
+                <span>Share your spot only when your vehicle is out.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-600"></span>
+                <span>Protected by 5-meter geofencing and documented check-ins.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-600"></span>
+                <span>Simple 15% platform margin with no leased-land overhead.</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust & Safety Section -->
+    <section id="trust" class="border-t border-stone-800 bg-stone-900 py-16 text-white sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+          <p class="text-xs font-bold uppercase tracking-wider text-amber-400">Trust &amp; Safety</p>
+          <h2 class="mt-2 text-3xl font-bold tracking-tight">Built-in verification on every booking.</h2>
+          <p class="mt-3 text-sm leading-relaxed text-stone-300 sm:text-base">
+            Every hourly reservation pairs physical entry controls with transparent marketplace economics.
+          </p>
+        </div>
+
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="rounded-2xl border border-stone-800 bg-stone-950/75 p-5">
+            <p class="text-xs font-semibold uppercase tracking-wider text-orange-400">Access Control</p>
+            <h3 class="mt-2 text-lg font-bold text-white">4-Digit PIN Entry</h3>
+            <p class="mt-2 text-sm text-stone-400">Scoped access codes keep entry authorized without physical key swaps.</p>
+          </div>
+
+          <div class="rounded-2xl border border-stone-800 bg-stone-950/75 p-5">
+            <p class="text-xs font-semibold uppercase tracking-wider text-amber-400">Location Proof</p>
+            <h3 class="mt-2 text-lg font-bold text-white">5-Meter Geofencing</h3>
+            <p class="mt-2 text-sm text-stone-400">Tight arrival and departure boundaries verify physical bay presence.</p>
+          </div>
+
+          <div class="rounded-2xl border border-stone-800 bg-stone-950/75 p-5">
+            <p class="text-xs font-semibold uppercase tracking-wider text-orange-400">Condition Log</p>
+            <h3 class="mt-2 text-lg font-bold text-white">Spot Verification Photos</h3>
+            <p class="mt-2 text-sm text-stone-400">Timestamped arrival and exit photos protect both drivers and hosts.</p>
+          </div>
+
+          <div class="rounded-2xl border border-stone-800 bg-stone-950/75 p-5">
+            <p class="text-xs font-semibold uppercase tracking-wider text-amber-400">Unit Economics</p>
+            <h3 class="mt-2 text-lg font-bold text-white">15% Platform Margin</h3>
+            <p class="mt-2 text-sm text-stone-400">Flat 15% margin on ~₹50/hr average bookings with zero search fees.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="border-t border-stone-800 bg-stone-950 py-8 text-stone-400">
+    <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <div class="flex items-center gap-2.5 text-stone-200">
+        <!-- Drop-in logo image option: replace the SVG below with <img src="parkswap-logo.png" alt="ParkSwap logo" class="h-6 w-6 rounded-md object-contain" /> -->
+        <img src="parkswap-logo.png" alt="" aria-hidden="true" class="h-8 w-auto max-w-[130px] object-contain" />
+        <span class="font-bold">ParkSwap</span>
+        <span class="text-stone-600">·</span>
+        <span>Team LaunchPad</span>
+      </div>
+      <p>Hourly parking marketplace · ~₹50/hr avg · 15% margin</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const toggleDriver = document.getElementById('toggle-driver');
+      const toggleHost = document.getElementById('toggle-host');
+      const previewDriver = document.getElementById('preview-driver');
+      const previewHost = document.getElementById('preview-host');
+
+      function setMode(mode) {
+        const isDriver = mode !== 'host';
+
+        toggleDriver.setAttribute('aria-pressed', String(isDriver));
+        toggleHost.setAttribute('aria-pressed', String(!isDriver));
+
+        toggleDriver.className = isDriver
+          ? 'rounded-md bg-orange-600 px-3 py-1 text-xs font-semibold text-white shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-600'
+          : 'rounded-md px-3 py-1 text-xs font-semibold text-stone-700 transition hover:text-stone-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-600';
+
+        toggleHost.className = !isDriver
+          ? 'rounded-md bg-amber-600 px-3 py-1 text-xs font-semibold text-white shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600'
+          : 'rounded-md px-3 py-1 text-xs font-semibold text-stone-700 transition hover:text-stone-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-600';
+
+        previewDriver.classList.toggle('hidden', !isDriver);
+        previewHost.classList.toggle('hidden', isDriver);
+      }
+
+      toggleDriver.addEventListener('click', () => setMode('driver'));
+      toggleHost.addEventListener('click', () => setMode('host'));
+    })();
+  </script>
+</body>
+</html>
